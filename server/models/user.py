@@ -3,8 +3,12 @@ from datetime import datetime, timezone
 import bcrypt
 from sqlalchemy import Enum as SqlEnum
 
-from. import db
-from.enums import AccountStatus, UserType
+try:
+    from server.models import db
+    from server.models.enums import AccountStatus, UserType
+except ModuleNotFoundError:
+    from models import db
+    from models.enums import AccountStatus, UserType
 
 
 class User(db.Model):
