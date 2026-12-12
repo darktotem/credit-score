@@ -1,5 +1,6 @@
 from dotenv import load_dotenv
 from flask import Flask, jsonify
+from sqlalchemy import text
 
 load_dotenv()
 
@@ -21,7 +22,47 @@ def create_app(config_class=Config, test_config=None):
         app.config.update(test_config)
 
     db.init_app(app)
+
+    # Import models so SQLAlchemy metadata includes all tables before create_all.
+    try:
+        from server.models.user import User
+        from server.models.audit_log import AuditLog
+    except ModuleNotFoundError:
+        from models.user import User
+        from models.audit_log import AuditLog
+
     app.register_blueprint(auth_bp)
+
+    with app.app_context():
+        db.create_all()
+        if app.config["SQLALCHEMY_DATABASE_URI"].startswith("sqlite"):
+            db.session.execute(text("""
+                CREATE TRIGGER IF NOT EXISTS audit_logs_no_update
+                BEFORE UPDATE ON audit_logs
+                BEGIN
+                    SELECT RAISE(ABORT, 'audit logs are append-only');
+                END
+            """))
+            db.session.execute(text("""
+                CREATE TRIGGER IF NOT EXISTS audit_logs_no_delete
+                BEFORE DELETE ON audit_logs
+                BEGIN
+                    SELECT RAISE(ABORT, 'audit logs are append-only');
+                END
+            """))
+            db.session.commit()
+
+    @app.errorhandler(401)
+    def unauthorized_error(error):
+        return jsonify({"error": "Unauthorized"}), 401
+
+    @app.errorhandler(403)
+    def forbidden_error(error):
+        return jsonify({"error": "Forbidden"}), 403
+
+    @app.errorhandler(404)
+    def not_found_error(error):
+        return jsonify({"error": "Not found"}), 404
 
     @app.get("/health")
     def health():
