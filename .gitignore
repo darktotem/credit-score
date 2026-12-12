@@ -40,6 +40,7 @@ venv/
 .coverage
 htmlcov/
 
+
 # Node / React / Vite (client)
 node_modules/
 dist/
@@ -62,3 +63,9 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+#data bases 
+server/instance/
+server/*db
+server/*sqlite
+server/*sqlite3
