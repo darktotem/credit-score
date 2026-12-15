@@ -21,6 +21,17 @@ class VerificationStatus(str, Enum):
     REJECTED = "rejected"
 
 
+class KYCStatus(str, Enum):
+    PENDING = "pending"
+    PENDING_DOCS = "pending_docs"
+    UNDER_REVIEW = "under_review"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
+
+KycStatus = KYCStatus
+
+
 class IdType(str, Enum):
     NATIONAL_ID = "national_id"
     PASSPORT = "passport"
