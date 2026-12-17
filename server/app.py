@@ -27,11 +27,19 @@ def create_app(config_class=Config, test_config=None):
     try:
         from server.models.user import User
         from server.models.audit_log import AuditLog
+        from server.models.consumer import Consumer
     except ModuleNotFoundError:
         from models.user import User
         from models.audit_log import AuditLog
+        from models.consumer import Consumer
+
+    try:
+        from server.controllers.consumer_controller import consumer_bp
+    except ModuleNotFoundError:
+        from controllers.consumer_controller import consumer_bp
 
     app.register_blueprint(auth_bp)
+    app.register_blueprint(consumer_bp)
 
     with app.app_context():
         db.create_all()
