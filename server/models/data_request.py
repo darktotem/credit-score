@@ -50,3 +50,22 @@ class DataRequest(db.Model):
         order_by="DataRequestItem.id",
     )
 
+class DataRequestItem(db.Model):
+    """One category of data inside a DataRequest (credit score, cashflow, collateral ...).
+
+    Each item has its own status so a customer can approve some categories and reject others.
+    """
+
+    __tablename__ = "data_request_items"
+    __table_args__ = (
+        UniqueConstraint("data_request_id", "category", name="uq_data_request_items_request_category"),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    data_request_id = db.Column(db.Integer, db.ForeignKey("data_requests.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    category = db.Column(_enum(DataCategory), nullable=False)
+    status = db.Column(_enum(RequestStatus), nullable=False, default=RequestStatus.PENDING)
+    decided_at = db.Column(db.DateTime(timezone=True), nullable=True)
+
+    data_request = db.relationship("DataRequest", back_populates="items")
