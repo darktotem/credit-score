@@ -57,5 +57,34 @@ class Loan(db.Model):
         order_by="LoanStatusUpdate.id",
     )
 
+class LoanStatusUpdate(db.Model):
+    """A request to move a loan to a new payment status, waiting for GM approval.
+
+    The lending officer creates it (approval_status = pending). The loan's own
+    `status` only changes once the General Manager approves, and the row is kept
+    afterwards as the history of who asked for what and who decided.
+    """
+
+    __tablename__ = "loan_status_updates"
+    __table_args__ = (
+        CheckConstraint("from_status <> to_status", name="ck_loan_status_updates_status_changes"),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    loan_id = db.Column(db.Integer, db.ForeignKey("loans.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    from_status = db.Column(_enum(LoanStatus), nullable=False)
+    to_status = db.Column(_enum(LoanStatus), nullable=False)
+    reason = db.Column(db.Text, nullable=True)
+
+    requested_by = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    approval_status = db.Column(_enum(ApprovalStatus), nullable=False, default=ApprovalStatus.PENDING, index=True)
+    decided_by = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    decided_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    decision_note = db.Column(db.Text, nullable=True)
+
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=_now)
+
+    loan = db.relationship("Loan", back_populates="status_updates")
 
 
