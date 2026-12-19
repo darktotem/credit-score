@@ -20,13 +20,7 @@ def _now():
 
 
 class Collateral(db.Model):
-    """An asset a customer has pledged against a loan.
-
-    Lending officers enter an asset's details to check whether it is already pledged or
-    claimed, so (collateral_type, reference_number) is indexed for that lookup. It is
-    deliberately NOT unique: a released asset can be pledged again later, and deciding
-    when a second pledge is allowed is business logic, not a table constraint.
-    """
+    
 
     __tablename__ = "collaterals"
     __table_args__ = (
