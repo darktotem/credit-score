@@ -146,3 +146,9 @@ def seed_company_record(summary):
     """
     summary.skip("approved company record (no company model yet: models/verification.py is empty)")
 
+def seed_subscription_plan(summary):
+    """TODO: create 1 subscription plan.
+    ...
+    """
+    summary.skip("subscription plan (no plan model yet: models/subscription.py is empty)")    
+
