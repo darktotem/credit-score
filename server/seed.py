@@ -150,5 +150,19 @@ def seed_subscription_plan(summary):
     """TODO: create 1 subscription plan.
     ...
     """
-    summary.skip("subscription plan (no plan model yet: models/subscription.py is empty)")    
+    summary.skip("subscription plan (no plan model yet: models/subscription.py is empty)")   
 
+class Summary:
+    def __init__(self):
+        self.created = 0
+        self.existing = 0
+        self.skipped = []
+
+    def count(self, created):
+        if created:
+            self.created += 1
+        else:
+            self.existing += 1
+
+    def skip(self, what):
+        self.skipped.append(what)
