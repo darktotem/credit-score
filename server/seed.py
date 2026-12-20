@@ -11,3 +11,56 @@ DEV_PASSWORD = "SeedPass2026!"
 
 ORGANIZATION_ID = 1
 COMPANY_NAME = "Savannah Credit Ltd"
+
+def main():
+    if os.getenv("APP_ENV", "").lower() == "production":
+        sys.exit("Refusing to seed: APP_ENV is 'production'. Seed data is for development only.")
+
+BUREAU_STAFF = [
+    ("bureau.gm", "gm@bureau.seed.example.com", BureauRole.GENERAL_MANAGER),
+    ("bureau.itadmin", "itadmin@bureau.seed.example.com", BureauRole.IT_ADMIN),
+    ("bureau.support", "support@bureau.seed.example.com", BureauRole.CUSTOMER_SUPPORT),
+]
+
+COMPANY_STAFF = [
+    ("savannah.gm", "gm@savannah.seed.example.com", SubscriberRole.GENERAL_MANAGER),
+    ("savannah.lending", "lending@savannah.seed.example.com", SubscriberRole.LENDING_OFFICER),
+    ("savannah.auditor", "auditor@savannah.seed.example.com", SubscriberRole.FINANCIAL_AUDITOR),
+    ("savannah.itadmin", "itadmin@savannah.seed.example.com", SubscriberRole.IT_ADMIN),
+]
+
+CUSTOMERS = [
+    {
+        "username": "wanjiru.kamau",
+        "email": "wanjiru.kamau@seed.example.com",
+        "full_legal_name": "Wanjiru Kamau",
+        "residence": "Nairobi",
+        "date_of_birth": date(1991, 4, 12),
+        "id_number": "00000001",
+        "kra_pin": "A000000001K",
+        "customer_code": "CUS-0001",
+        "kyc_status": KYCStatus.APPROVED,
+    },
+    {
+        "username": "achieng.otieno",
+        "email": "achieng.otieno@seed.example.com",
+        "full_legal_name": "Achieng Otieno",
+        "residence": "Kisumu",
+        "date_of_birth": date(1988, 9, 3),
+        "id_number": "00000002",
+        "kra_pin": "A000000002K",
+        "customer_code": "CUS-0002",
+        "kyc_status": KYCStatus.APPROVED,
+    },
+    {
+        "username": "mercy.chebet",
+        "email": "mercy.chebet@seed.example.com",
+        "full_legal_name": "Mercy Chebet",
+        "residence": "Eldoret",
+        "date_of_birth": date(1995, 1, 25),
+        "id_number": "00000003",
+        "kra_pin": "A000000003K",
+        "customer_code": None,
+        "kyc_status": KYCStatus.PENDING,
+    },
+]        
