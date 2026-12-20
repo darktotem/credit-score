@@ -166,3 +166,14 @@ class Summary:
 
     def skip(self, what):
         self.skipped.append(what)
+
+def seed():
+    """Create any missing seed records. Needs an active Flask app context."""
+    summary = Summary()
+    seed_bureau_staff(summary)
+    seed_customers(summary)
+    seed_company_staff(summary)
+    seed_company_record(summary)
+    seed_subscription_plan(summary)
+    db.session.commit()
+    return summary
