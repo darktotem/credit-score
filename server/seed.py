@@ -177,3 +177,22 @@ def seed():
     seed_subscription_plan(summary)
     db.session.commit()
     return summary
+
+    from app import app
+
+    with app.app_context():
+        summary = seed()
+
+    print(f"Seed finished: {summary.created} created, {summary.existing} already existed.")
+    for what in summary.skipped:
+        print(f"  skipped: {what}")
+    print(f"All seeded accounts use the password: {DEV_PASSWORD}")
+    print("Usernames: " + ", ".join(
+        [row[0] for row in BUREAU_STAFF]
+        + [spec["username"] for spec in CUSTOMERS]
+        + [row[0] for row in COMPANY_STAFF]
+    ))
+
+
+if __name__ == "__main__":
+    main()
