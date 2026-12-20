@@ -63,4 +63,6 @@ CUSTOMERS = [
         "customer_code": None,
         "kyc_status": KYCStatus.PENDING,
     },
-]        
+]   
+def _now():
+    return datetime.now(timezone.utc)    
