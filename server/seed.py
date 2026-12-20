@@ -132,3 +132,10 @@ def seed_customers(summary):
         summary.count(created)
         _, created = _get_or_create_consumer(user, spec)
         summary.count(created)
+
+def seed_company_staff(summary):
+    for username, email, role in COMPANY_STAFF:
+        _, created = _get_or_create_user(
+            username, email, UserType.SUBSCRIBER, role=role, organization_id=ORGANIZATION_ID
+        )
+        summary.count(created)        
