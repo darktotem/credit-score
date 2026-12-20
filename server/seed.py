@@ -138,4 +138,11 @@ def seed_company_staff(summary):
         _, created = _get_or_create_user(
             username, email, UserType.SUBSCRIBER, role=role, organization_id=ORGANIZATION_ID
         )
-        summary.count(created)        
+        summary.count(created) 
+
+def seed_company_record(summary):
+    """TODO: create the approved company record for ORGANIZATION_ID (COMPANY_NAME).
+    ...
+    """
+    summary.skip("approved company record (no company model yet: models/verification.py is empty)")
+
