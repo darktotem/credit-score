@@ -85,4 +85,36 @@ def _get_or_create_user(username, email, user_type, role=None, organization_id=N
     user.set_password(DEV_PASSWORD)
     db.session.add(user)
     db.session.flush()
-    return user, True    
+    return user, True 
+
+def _get_or_create_consumer(user, spec):
+    """Return (consumer, created). Matches on user, ID number or KRA PIN, which are all unique."""
+    consumer = Consumer.query.filter(
+        (Consumer.user_id == user.id)
+        | (Consumer.id_number == spec["id_number"])
+        | (Consumer.kra_pin == spec["kra_pin"])
+    ).first()
+    if consumer is not None:
+        return consumer, False
+
+    approved = spec["kyc_status"] == KYCStatus.APPROVED
+    now = _now()
+    consumer = Consumer(
+        user_id=user.id,
+        customer_code=spec["customer_code"],
+        full_legal_name=spec["full_legal_name"],
+        nationality="Kenyan",
+        residence=spec["residence"],
+        date_of_birth=spec["date_of_birth"],
+        id_type=IdType.NATIONAL_ID,
+        id_number=spec["id_number"],
+        kra_pin=spec["kra_pin"],
+        kyc_status=spec["kyc_status"],
+        iprs_verified_at=now if approved else None,
+        tax_verified_at=now if approved else None,
+        approved_at=now if approved else None,
+    )
+    db.session.add(consumer)
+    db.session.flush()
+    return consumer, True 
+  
