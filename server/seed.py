@@ -65,4 +65,24 @@ CUSTOMERS = [
     },
 ]   
 def _now():
-    return datetime.now(timezone.utc)    
+    return datetime.now(timezone.utc)
+def _get_or_create_user(username, email, user_type, role=None, organization_id=None, verified=True):
+    """Return (user, created). An existing user is left exactly as it is."""
+    user = User.query.filter((User.username == username) | (User.email == email)).first()
+    if user is not None:
+        return user, False
+
+    user = User(
+        username=username,
+        email=email,
+        user_type=user_type,
+        status=AccountStatus.ACTIVE,
+        email_verified_at=_now(),
+        role=role.value if role else None,
+        organization_id=organization_id,
+        verified=verified,
+    )
+    user.set_password(DEV_PASSWORD)
+    db.session.add(user)
+    db.session.flush()
+    return user, True    
