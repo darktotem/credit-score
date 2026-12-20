@@ -117,4 +117,8 @@ def _get_or_create_consumer(user, spec):
     db.session.add(consumer)
     db.session.flush()
     return consumer, True 
-  
+
+def seed_bureau_staff(summary):
+    for username, email, role in BUREAU_STAFF:
+        _, created = _get_or_create_user(username, email, UserType.BUREAU, role=role)
+        summary.count(created)  
