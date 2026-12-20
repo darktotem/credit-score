@@ -122,3 +122,13 @@ def seed_bureau_staff(summary):
     for username, email, role in BUREAU_STAFF:
         _, created = _get_or_create_user(username, email, UserType.BUREAU, role=role)
         summary.count(created)  
+
+def seed_customers(summary):
+    for spec in CUSTOMERS:
+        approved = spec["kyc_status"] == KYCStatus.APPROVED
+        user, created = _get_or_create_user(
+            spec["username"], spec["email"], UserType.CONSUMER, verified=approved
+        )
+        summary.count(created)
+        _, created = _get_or_create_consumer(user, spec)
+        summary.count(created)
