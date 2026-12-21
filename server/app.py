@@ -28,10 +28,14 @@ def create_app(config_class=Config, test_config=None):
         from server.models.user import User
         from server.models.audit_log import AuditLog
         from server.models.consumer import Consumer
+        from server.models.verification import VerificationCase
+        from server.models.subscription import SearchCharge, Subscription, SubscriptionPlan
     except ModuleNotFoundError:
         from models.user import User
         from models.audit_log import AuditLog
         from models.consumer import Consumer
+        from models.verification import VerificationCase
+        from models.subscription import SearchCharge, Subscription, SubscriptionPlan
 
     try:
         from server.controllers.consumer_controller import consumer_bp
