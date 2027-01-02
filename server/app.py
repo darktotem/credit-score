@@ -1,3 +1,5 @@
+
+from flask_migrate import Migrate
 from dotenv import load_dotenv
 from flask import Flask, jsonify
 from sqlalchemy import text
@@ -7,10 +9,12 @@ load_dotenv()
 try:
     from server.config import Config
     from server.controllers.auth_controller import auth_bp
+    from server.controllers.gm_controller import gm_bp
     from server.models import db
 except ModuleNotFoundError:
     from config import Config
     from controllers.auth_controller import auth_bp
+    from controllers.gm_controller import gm_bp
     from models import db
 
 
@@ -22,6 +26,9 @@ def create_app(config_class=Config, test_config=None):
         app.config.update(test_config)
 
     db.init_app(app)
+
+    migrate = Migrate()
+    migrate.init_app(app, db)
 
     # Import models so SQLAlchemy metadata includes all tables before create_all.
     try:
@@ -42,11 +49,14 @@ def create_app(config_class=Config, test_config=None):
     except ModuleNotFoundError:
         from controllers.consumer_controller import consumer_bp
 
+    # Register application blueprints.
     app.register_blueprint(auth_bp)
     app.register_blueprint(consumer_bp)
+    app.register_blueprint(gm_bp)
 
     with app.app_context():
         db.create_all()
+
         if app.config["SQLALCHEMY_DATABASE_URI"].startswith("sqlite"):
             db.session.execute(text("""
                 CREATE TRIGGER IF NOT EXISTS audit_logs_no_update
@@ -55,6 +65,7 @@ def create_app(config_class=Config, test_config=None):
                     SELECT RAISE(ABORT, 'audit logs are append-only');
                 END
             """))
+
             db.session.execute(text("""
                 CREATE TRIGGER IF NOT EXISTS audit_logs_no_delete
                 BEFORE DELETE ON audit_logs
@@ -62,6 +73,7 @@ def create_app(config_class=Config, test_config=None):
                     SELECT RAISE(ABORT, 'audit logs are append-only');
                 END
             """))
+
             db.session.commit()
 
     @app.errorhandler(401)
